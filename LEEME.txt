@@ -1,0 +1,73 @@
+LAVARROPAS GATE — instalación
+
+QUÉ INCLUYE
+- index.html: la web app.
+- fondo.webp: la ilustración original que compartiste.
+- Esta app usa Supabase para que todas las personas vean el mismo contador. No guarda el monto en el navegador.
+
+1) CREAR LA BASE DE DATOS EN SUPABASE
+1. Entrá a https://supabase.com/ y creá una cuenta/proyecto (plan gratuito alcanza para empezar).
+2. Abrí tu proyecto y entrá a SQL Editor → New query.
+3. Pegá y ejecutá este SQL:
+
+create table if not exists public.lavarropas_counter (
+  id integer primary key check (id = 1),
+  amount bigint not null default 0
+);
+
+insert into public.lavarropas_counter (id, amount)
+values (1, 0)
+on conflict (id) do nothing;
+
+alter table public.lavarropas_counter enable row level security;
+
+drop policy if exists "Public can read counter" on public.lavarropas_counter;
+create policy "Public can read counter"
+on public.lavarropas_counter for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Public can update counter" on public.lavarropas_counter;
+create policy "Public can update counter"
+on public.lavarropas_counter for update
+to anon, authenticated
+using (true)
+with check (true);
+
+grant select, update on public.lavarropas_counter to anon, authenticated;
+
+4. Activá Realtime para la tabla:
+   - En Supabase, andá a Database → Publications (o Database → Replication, según la versión del panel).
+   - Buscá la publicación supabase_realtime y activá la tabla lavarropas_counter.
+   - Si ya está activada, no hace falta hacer nada.
+
+2) CONECTAR LA WEB CON SUPABASE
+1. La URL del proyecto ya está cargada en index.html.
+2. En Supabase, abrí Project Settings → API Keys (o Settings → API, según la versión).
+3. Copiá la clave PÚBLICA: anon/public o publishable (suele empezar con sb_publishable_). NO uses secret ni service_role.
+4. Abrí index.html con un editor de texto.
+5. Buscá esta línea cerca del final:
+   const SUPABASE_ANON_KEY = "PEGAR_AQUI_TU_CLAVE_PUBLICA_ANON_O_PUBLISHABLE";
+6. Reemplazá solamente el texto entre comillas por tu clave pública y guardá el archivo.
+
+La clave anon/public está pensada para estar en una web pública. La seguridad depende de las políticas RLS. Este proyecto permite que cualquier visitante lea y modifique el contador: compartí el enlace solo con quienes quieras que puedan editarlo. Nunca pegues la clave service_role en el HTML.
+
+3) PUBLICAR EN GITHUB PAGES
+1. Entrá a GitHub y creá un repositorio nuevo, por ejemplo: lavarropas-gate.
+2. Subí index.html y fondo.webp (los dos archivos tienen que quedar en la raíz del repositorio, no dentro de otra carpeta).
+3. En el repositorio, entrá a Settings → Pages.
+4. En Build and deployment, elegí Deploy from a branch.
+5. Elegí la rama main y la carpeta /(root). Guardá.
+6. Esperá a que GitHub genere el enlace. Va a ser parecido a:
+   https://TU-USUARIO.github.io/lavarropas-gate/
+
+LISTO
+Cuando alguien abra ese enlace, verá el monto compartido. Al sumar o restar, el cambio se guarda en Supabase y se sincroniza con las demás personas que tengan la web abierta.
+
+IMPORTANTE SOBRE PERMISOS
+Esta versión permite que cualquier persona que tenga el enlace pueda editar el monto. Si más adelante querés que todos puedan verlo pero solo vos (o algunas personas) puedan modificarlo, hay que agregar autenticación y restringir la política de UPDATE.
+
+
+AVISO DE SEGURIDAD
+No pongas nunca una clave sb_secret_ ni service_role en index.html ni en GitHub.
+La clave secreta que se compartió en el chat debe considerarse expuesta: rotala/revócala desde Supabase → Project Settings → API Keys y generá una nueva. La web solo debe usar la clave pública anon/publishable.
