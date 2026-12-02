@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#282a27">
+  <title>LAVARROPAS GATE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: rgba(250, 241, 225, .91);
+      --cream-solid: #f7eddd;
+      --ink: #292a27;
+      --olive: #59604c;
+      --olive-dark: #424a3b;
+      --muted: #77736d;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #282a27; }
+    body {
+      margin: 0; min-height: 100svh; color: white;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-image:
+        linear-gradient(180deg, rgba(20,22,23,.42) 0%, rgba(20,22,23,.18) 34%, rgba(20,22,23,.28) 100%),
+        url("./fondo.webp");
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      display: flex; justify-content: center;
+      padding: max(28px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    }
+    .app {
+      width: 100%; max-width: 460px; min-height: calc(100svh - 50px);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    header { text-align: center; margin: 24px 0 28px; text-shadow: 0 2px 18px rgba(0,0,0,.32); }
+    h1 { margin: 0; font-size: clamp(35px, 9vw, 49px); line-height: .98; letter-spacing: -.065em; font-weight: 800; }
+    .tagline { margin: 11px 0 0; font-size: 12px; letter-spacing: .015em; font-weight: 500; opacity: .94; }
+    .content { width: 100%; margin: auto 0; }
+    .glass {
+      background: var(--cream); color: var(--ink);
+      border: 1px solid rgba(255,255,255,.58);
+      box-shadow: 0 18px 55px rgba(24,20,16,.20), inset 0 1px 0 rgba(255,255,255,.55);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 30px;
+    }
+    .progress-card { padding: 26px 22px 22px; text-align: center; }
+    .amount { font-size: clamp(43px, 12vw, 61px); line-height: 1.08; letter-spacing: -.065em; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .remaining { margin: 9px 0 20px; color: var(--muted); font-size: 15px; font-weight: 600; }
+    .track { height: 12px; width: 100%; border-radius: 20px; background: rgba(104,91,73,.17); overflow: hidden; }
+    .fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #626b55, #424a3b); transition: width .35s ease; }
+    .percent { margin-top: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.04em; }
+    .editor { margin-top: 18px; padding: 13px 15px; display: flex; align-items: center; gap: 12px; }
+    .step {
+      flex: 0 0 43px; width: 43px; height: 43px; border: 0; border-radius: 50%;
+      background: rgba(117,99,77,.12); color: var(--ink); font-size: 25px; font-weight: 500;
+      display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .step:active, .action:active { transform: scale(.98); }
+    input {
+      min-width: 0; width: 100%; border: 0; outline: 0; background: transparent;
+      color: var(--ink); text-align: center; font: 800 25px "DM Sans", sans-serif;
+      letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+    }
+    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 18px; }
+    .action {
+      min-height: 58px; border-radius: 22px; border: 1px solid rgba(255,255,255,.55);
+      font: 700 17px "DM Sans", sans-serif; cursor: pointer; transition: transform .12s ease, opacity .12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .action:disabled { opacity: .55; cursor: wait; }
+    .add { background: var(--olive); color: white; box-shadow: 0 10px 26px rgba(27,32,24,.2); }
+    .subtract { background: rgba(250,241,225,.88); color: var(--ink); backdrop-filter: blur(12px); }
+    .footer { min-height: 34px; padding-top: 16px; text-align: center; font-size: 11px; color: rgba(255,255,255,.88); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+    .dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #b8d39c; vertical-align: 1px; }
+    .dot.off { background: #e4b58b; }
+    .message { min-height: 16px; margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.95); text-align: center; text-shadow: 0 1px 8px rgba(0,0,0,.55); }
+    .setup-note { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,245,225,.94); color: #38342d; font-size: 12px; line-height: 1.45; }
+    @media (max-height: 720px) {
+      header { margin: 8px 0 18px; }
+      .progress-card { padding: 20px 18px 17px; }
+      .amount { font-size: clamp(39px, 10vw, 52px); }
+      .remaining { margin-bottom: 15px; }
+      .editor { margin-top: 12px; }
+      .actions { margin-top: 12px; }
+    }
+    @media (min-width: 700px) {
+      body { background-position: center 45%; }
+      .app { min-height: min(900px, calc(100svh - 60px)); justify-content: space-between; }
+      header { margin-top: 42px; }
+      .content { margin: auto 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>LAVARROPAS GATE</h1>
+      <p class="tagline">lo que unió henry saiz no lo separará un lavarropas :p</p>
+    </header>
+
+    <section class="content" aria-label="Contador compartido">
+      <div class="glass progress-card">
+        <div class="amount" id="currentAmount">$0</div>
+        <p class="remaining" id="remainingText">faltan para llegar a $600.000</p>
+        <div class="track" aria-label="Progreso hacia el objetivo"><div class="fill" id="progressFill"></div></div>
+        <div class="percent" id="progressPercent">0%</div>
+      </div>
+
+      <div class="glass editor">
+        <button class="step" id="decreaseStep" type="button" aria-label="Disminuir importe">−</button>
+        <input id="movementAmount" type="number" inputmode="numeric" min="1" step="1000" value="10000" aria-label="Importe a sumar o restar">
+        <button class="step" id="increaseStep" type="button" aria-label="Aumentar importe">+</button>
+      </div>
+
+      <div class="actions">
+        <button class="action add" id="addButton" type="button">＋ Sumar</button>
+        <button class="action subtract" id="subtractButton" type="button">− Restar</button>
+      </div>
+      <div class="message" id="message" role="status"></div>
+      <div class="setup-note" id="setupNote">
+        Falta conectar Supabase. Seguí los pasos del archivo LEEME incluido en este proyecto y pegá la URL y la clave pública en <strong>index.html</strong>.
+      </div>
+    </section>
+
+    <div class="footer"><span class="dot off" id="connectionDot"></span><span id="connectionText">Conectando…</span></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Pegá acá los datos de tu proyecto Supabase (Project URL y anon/public key).
+    const SUPABASE_URL = "sb_publishable_H-2whdDhwAbw9fSO9epcGQ_kd168TbO";
+    const SUPABASE_ANON_KEY = "PEGAR_AQUI_TU_CLAVE_PUBLICA_ANON_O_PUBLISHABLE";
+
+    const GOAL = 600000;
+    const money = new Intl.NumberFormat("es-AR", {
+      style: "currency", currency: "ARS", maximumFractionDigits: 0
+    });
+    const $ = (id) => document.getElementById(id);
+    let current = 0;
+    let supabase = null;
+    let busy = false;
+
+    function render() {
+      $("currentAmount").textContent = money.format(current);
+      const remaining = Math.max(0, GOAL - current);
+      $("remainingText").textContent = current >= GOAL
+        ? "¡objetivo alcanzado!"
+        : `faltan ${money.format(remaining)} para llegar a ${money.format(GOAL)}`;
+      const pct = Math.min(100, Math.max(0, current / GOAL * 100));
+      $("progressFill").style.width = pct + "%";
+      $("progressPercent").textContent = Math.round(pct) + "%";
+    }
+
+    function setConnection(connected, label) {
+      $("connectionDot").classList.toggle("off", !connected);
+      $("connectionText").textContent = label;
+    }
+
+    function setBusy(value) {
+      busy = value;
+      $("addButton").disabled = value;
+      $("subtractButton").disabled = value;
+    }
+
+    async function loadAmount() {
+      const { data, error } = await supabase
+        .from("lavarropas_counter")
+        .select("amount")
+        .eq("id", 1)
+        .single();
+      if (error) throw error;
+      current = Number(data.amount) || 0;
+      render();
+    }
+
+    async function move(direction) {
+      if (busy) return;
+      const amount = Math.floor(Number($("movementAmount").value));
+      if (!Number.isFinite(amount) || amount <= 0) {
+        $("message").textContent = "Ingresá un importe válido.";
+        return;
+      }
+      const next = Math.max(0, current + direction * amount);
+      setBusy(true);
+      $("message").textContent = "";
+      try {
+        const { data, error } = await supabase
+          .from("lavarropas_counter")
+          .update({ amount: next })
+          .eq("id", 1)
+          .select("amount")
+          .single();
+        if (error) throw error;
+        current = Number(data.amount) || 0;
+        render();
+        $("message").textContent = direction > 0 ? "¡Sumado! 🧺" : "Importe restado.";
+      } catch (error) {
+        console.error(error);
+        $("message").textContent = "No se pudo guardar. Revisá la conexión e intentá otra vez.";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    $("decreaseStep").addEventListener("click", () => {
+      const input = $("movementAmount");
+      input.value = Math.max(1000, (Number(input.value) || 10000) - 1000);
+    });
+    $("increaseStep").addEventListener("click", () => {
+      const input = $("movementAmount");
+      input.value = (Number(input.value) || 0) + 1000;
+    });
+    $("addButton").addEventListener("click", () => move(1));
+    $("subtractButton").addEventListener("click", () => move(-1));
+
+    async function start() {
+      const configured = SUPABASE_URL.startsWith("https://")
+        && !SUPABASE_URL.includes("PEGAR_")
+        && SUPABASE_ANON_KEY.length > 20
+        && !SUPABASE_ANON_KEY.includes("PEGAR_");
+
+      if (!configured || !window.supabase) {
+        setConnection(false, "Falta configurar la base de datos");
+        $("setupNote").style.display = "block";
+        $("addButton").disabled = true;
+        $("subtractButton").disabled = true;
+        return;
+      }
+
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      try {
+        await loadAmount();
+        setConnection(true, "Contador compartido · sincronizado");
+        $("message").textContent = "";
+        supabase.channel("lavarropas-counter-live")
+          .on("postgres_changes", {
+            event: "UPDATE", schema: "public", table: "lavarropas_counter",
+            filter: "id=eq.1"
+          }, (payload) => {
+            current = Number(payload.new.amount) || 0;
+            render();
+          })
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") setConnection(true, "Contador compartido · en vivo");
+          });
+      } catch (error) {
+        console.error(error);
+        setConnection(false, "No se pudo conectar");
+        $("message").textContent = "Revisá la configuración de Supabase.";
+      }
+    }
+
+    render();
+    start();
+  </script>
+</body>
+</html>
